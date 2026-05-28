@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Конструктор regex для вендора PoE2 RU v20</title>
+  <title>Конструктор regex для вендора PoE2 RU v21</title>
   <style>
     :root {
       --bg:#071019; --panel:#101a27; --panel2:#162338; --panel3:#223756;
@@ -13,7 +13,8 @@
     *{box-sizing:border-box}
     html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif}
     body{min-height:100vh;line-height:1.45;background-image:radial-gradient(circle at top, rgba(42,65,95,.28), transparent 34%), radial-gradient(circle at bottom right, rgba(158,197,255,.08), transparent 26%)}
-    .top{position:sticky;top:0;z-index:20;background:rgba(7,16,25,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+    .top{position:static;z-index:20;background:rgba(7,16,25,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+    @media(min-width:900px) and (min-height:700px){.top{position:sticky;top:0}}
     .title{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px;font-weight:700;font-size:20px;letter-spacing:.15px;flex-wrap:wrap}
     .resultBox{background:linear-gradient(180deg,#1d2b41 0%,#1a2740 100%);padding:22px 20px 16px;border-top:1px solid #101722}
     .result{font:24px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;min-height:40px}
@@ -35,6 +36,24 @@
     .twitchBtn{background:#8b5cf6;color:#fff;border-color:#b79aff}
     .twitchBtn:hover{background:#9b6cff;color:#fff}
     @media(max-width:760px){.title{justify-content:flex-start}.titleText{width:100%}}
+    @media(max-width:760px){
+      .title{min-height:auto;padding:10px 12px;gap:8px}
+      .titleActions{gap:6px}
+      .topBtn{padding:7px 9px;font-size:12px;border-radius:8px}
+      .titleText{font-size:15px}
+      .resultBox{padding:10px 12px}
+      .result{font-size:14px;line-height:1.35;min-height:24px;max-height:82px;overflow:auto;border-radius:8px}
+      .metrics{font-size:11px;margin-top:6px}
+      .bar{padding:8px 12px;gap:6px;max-height:none;overflow:visible}
+      button,select{padding:7px 9px;font-size:12px}
+      .checkLabel{font-size:12px}
+      .page{padding:10px;gap:10px}
+      .mainGrid{gap:10px}
+      .card{border-radius:12px}
+      .card h2{font-size:13px;padding:10px 12px}
+      .option span{font-size:14px}
+      .section{padding:10px 12px}
+    }
     button.good{background:#14311d;border-color:#2d7045}
     button.bad{background:#371a1a;border-color:#7d3737}
     label{user-select:none}
@@ -78,7 +97,7 @@
 </head>
 <body>
 <div class="top">
-  <div class="title"><div class="titleActions"><a class="topBtn supportBtn" href="https://dalink.to/dimloba" target="_blank" rel="noopener noreferrer">Поддержать проект</a><a class="topBtn youtubeBtn" href="https://www.youtube.com/@DimL-s8m" target="_blank" rel="noopener noreferrer">YouTube</a><a class="topBtn twitchBtn" href="https://www.twitch.tv/diml_poe" target="_blank" rel="noopener noreferrer">Twitch</a></div><span class="titleText">Конструктор regex для вендора — RU v20</span></div>
+  <div class="title"><div class="titleActions"><a class="topBtn supportBtn" href="https://dalink.to/dimloba" target="_blank" rel="noopener noreferrer">Поддержать проект</a><a class="topBtn youtubeBtn" href="https://www.youtube.com/@DimL-s8m" target="_blank" rel="noopener noreferrer">YouTube</a><a class="topBtn twitchBtn" href="https://www.twitch.tv/diml_poe" target="_blank" rel="noopener noreferrer">Twitch</a></div><span class="titleText">Конструктор regex для вендора — RU v21</span></div>
   <div class="resultBox">
     <div id="result" class="result">—</div>
     <div id="metrics" class="metrics"></div>
@@ -344,7 +363,7 @@ const FIELDS = [
 
 const byId = Object.fromEntries(FIELDS.map(f => [f.id, f]));
 const defaultState = () => ({
-  version:'v20',
+  version:'v21',
   preset:'ultra',
   join:'any',
   profile:'default',
@@ -362,10 +381,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 
 function loadDraft(){
-  try{ const raw=localStorage.getItem('poe2_ru_vendor_regex_v20_draft'); if(raw) state={...defaultState(),...JSON.parse(raw)}; }catch{}
+  try{ const raw=localStorage.getItem('poe2_ru_vendor_regex_v21_draft'); if(raw) state={...defaultState(),...JSON.parse(raw)}; }catch{}
 }
-function saveDraft(){ localStorage.setItem('poe2_ru_vendor_regex_v20_draft', JSON.stringify(state)); }
-function key(name){ return 'poe2_ru_vendor_regex_v20_profile_'+name; }
+function saveDraft(){ localStorage.setItem('poe2_ru_vendor_regex_v21_draft', JSON.stringify(state)); }
+function key(name){ return 'poe2_ru_vendor_regex_v21_profile_'+name; }
 
 function renderOptions(){
   const groups = ['property','speed','movement','res','mods','skills','attrs','rarity','class'];
