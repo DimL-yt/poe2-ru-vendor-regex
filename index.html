@@ -1,0 +1,687 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Конструктор regex для вендора PoE2 RU v20</title>
+  <style>
+    :root {
+      --bg:#071019; --panel:#101a27; --panel2:#162338; --panel3:#223756;
+      --line:#2a415f; --text:#f4f8ff; --muted:#a8b7cc; --accent:#9ec5ff;
+      --good:#87e5a2; --bad:#ff7d7d; --warn:#ffd36a; --input:#0a1119;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:"Segoe UI",Roboto,Arial,Helvetica,sans-serif}
+    body{min-height:100vh;line-height:1.45;background-image:radial-gradient(circle at top, rgba(42,65,95,.28), transparent 34%), radial-gradient(circle at bottom right, rgba(158,197,255,.08), transparent 26%)}
+    .top{position:sticky;top:0;z-index:20;background:rgba(7,16,25,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.28)}
+    .title{min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px;font-weight:700;font-size:20px;letter-spacing:.15px;flex-wrap:wrap}
+    .resultBox{background:linear-gradient(180deg,#1d2b41 0%,#1a2740 100%);padding:22px 20px 16px;border-top:1px solid #101722}
+    .result{font:24px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all;min-height:40px}
+    .metrics{font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#a8b9d3;margin-top:14px}
+    .metrics .bad{color:var(--bad)} .metrics .warn{color:var(--warn)}
+    .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 20px;background:#0f1824;border-top:1px solid var(--line)}
+    .titleActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .titleText{font-weight:700;line-height:1.2}
+    button,select,input,textarea{background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:10px}
+    button,select{padding:8px 12px;font-weight:650;cursor:pointer}
+    button:hover{border-color:var(--accent)}
+    button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid rgba(158,197,255,.7);outline-offset:2px}
+    .topBtn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:700;white-space:nowrap;border:1px solid transparent;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+    .topBtn:hover{transform:translateY(-1px)}
+    .supportBtn{background:#ff8a00;color:#111827;border-color:#ffb257;box-shadow:0 0 0 1px rgba(255,138,0,.22),0 6px 18px rgba(255,138,0,.20)}
+    .supportBtn:hover{background:#ffa126;border-color:#ffd19a;color:#070a10}
+    .youtubeBtn{background:#ff2b2b;color:#fff;border-color:#ff6d6d}
+    .youtubeBtn:hover{background:#ff4747;color:#fff}
+    .twitchBtn{background:#8b5cf6;color:#fff;border-color:#b79aff}
+    .twitchBtn:hover{background:#9b6cff;color:#fff}
+    @media(max-width:760px){.title{justify-content:flex-start}.titleText{width:100%}}
+    button.good{background:#14311d;border-color:#2d7045}
+    button.bad{background:#371a1a;border-color:#7d3737}
+    label{user-select:none}
+    .checkLabel{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;font-weight:500}
+    input[type=checkbox],input[type=radio]{accent-color:var(--accent);width:18px;height:18px}
+    input[type=text],input[type=number]{padding:7px 9px;font:13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    input[type=number]{width:70px}
+    textarea{width:100%;min-height:120px;padding:9px;font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;resize:vertical}
+    .page{display:grid;grid-template-columns:1fr 380px;gap:16px;padding:16px;max-width:1760px;margin:0 auto}
+    @media(max-width:1150px){.page{grid-template-columns:1fr}.side{position:static!important}}
+    .mainGrid{display:grid;grid-template-columns:1.05fr 1.35fr .92fr;gap:16px}
+    @media(max-width:1050px){.mainGrid{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(16,26,39,.98),rgba(16,26,39,.92));border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+    .card h2{margin:0;padding:12px 14px;background:linear-gradient(180deg,#132033,#101a29);border-bottom:1px solid var(--line);font-size:15px;font-weight:700;color:#e3eeff}
+    .section{padding:12px 14px}
+    .sectionTitle{font-size:12px;text-transform:none;color:#bed0e8;font-weight:700;margin:0 0 8px;letter-spacing:.1px}
+    .option{display:flex;align-items:center;gap:10px;min-height:38px;padding:6px 10px;border-radius:10px;font-weight:500}
+    .option:hover{background:#172234}
+    .option.active{background:#34455f}
+    .option span{font-size:15px;line-height:1.35}
+    .option small{display:none}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .side{position:sticky;top:175px;display:grid;gap:14px;align-self:start}
+    .body{padding:12px}
+    .hint{color:var(--muted);font-size:13px;line-height:1.65}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    details{border-top:1px solid var(--line)}
+    details:first-child{border-top:0}
+    summary{cursor:pointer;padding:10px 12px;background:#101923;font-weight:800;color:#dce8ff}
+    .editRows{display:grid;gap:7px;padding:10px 12px}
+    .editRow{display:grid;grid-template-columns:180px 1fr 78px;gap:8px;align-items:center}
+    .editRow label{font-size:12px;color:#dbe7ff;font-weight:600}
+    .mini{font-size:12px;color:var(--muted);line-height:1.45}
+    .pill{display:inline-block;padding:3px 8px;border-radius:99px;background:#25354d;color:#d9e8ff;margin:2px;font-size:12px;font-weight:600}
+    .testLine{border-top:1px solid var(--line);padding:7px 0;font-size:12px}
+    .ok{color:var(--good);font-weight:900}.no{color:var(--bad);font-weight:900}
+    .suggestion{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;border-top:1px solid var(--line);padding:7px 0}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .danger{border:1px dashed #6d3737;border-radius:10px;padding:10px}
+  </style>
+</head>
+<body>
+<div class="top">
+  <div class="title"><div class="titleActions"><a class="topBtn supportBtn" href="https://dalink.to/dimloba" target="_blank" rel="noopener noreferrer">Поддержать проект</a><a class="topBtn youtubeBtn" href="https://www.youtube.com/@DimL-s8m" target="_blank" rel="noopener noreferrer">YouTube</a><a class="topBtn twitchBtn" href="https://www.twitch.tv/diml_poe" target="_blank" rel="noopener noreferrer">Twitch</a></div><span class="titleText">Конструктор regex для вендора — RU v20</span></div>
+  <div class="resultBox">
+    <div id="result" class="result">—</div>
+    <div id="metrics" class="metrics"></div>
+  </div>
+  <div class="bar">
+    <button id="copyBtn" class="good">Копировать</button>
+    <button id="clearBtn">Сбросить галки</button>
+    <label class="checkLabel"><input id="autoCopy" type="checkbox"> Автокопирование</label>
+    <label class="checkLabel">Пресет
+      <select id="preset">
+        <option value="ultra">ультра-короткий</option>
+        <option value="compact">компактный</option>
+        <option value="strict">строгий</option>
+      </select>
+    </label>
+    <button id="applyPreset">Применить</button>
+    <button id="hardReset" class="bad">Полный сброс</button>
+    <label class="checkLabel"><input type="radio" name="join" id="joinAny" checked> ИЛИ <span class="mono">"a|b"</span></label>
+    <label class="checkLabel"><input type="radio" name="join" id="joinAll"> И <span class="mono">"a" "b"</span></label>
+    <label class="checkLabel">Профиль <input id="profile" type="text" value="default" style="width:130px"></label>
+    <button id="saveProfile">Сохранить</button>
+    <button id="loadProfile">Загрузить</button>
+  </div>
+</div>
+
+<div class="page">
+  <main>
+    <div class="mainGrid">
+      <div class="card">
+        <h2>Свойства / скорость / сопротивления</h2>
+        <div class="section">
+          <p class="sectionTitle">Свойства предмета</p>
+          <div id="group_property"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Скорость</p>
+          <div id="group_speed"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Скорость передвижения</p>
+          <div class="mini" style="margin:-3px 0 7px;color:#ffd36a">Сокращение для любой скорости передвижения = <span class="mono">ск.*дв</span>. Оно берёт <span class="mono">ск</span> из «скорость» и <span class="mono">дв</span> из «передвижения», поэтому не ловит перезарядку.</div>
+          <div id="group_movement"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Сопротивления</p>
+          <div id="group_res"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Модификаторы предмета</h2>
+        <div class="section">
+          <p class="sectionTitle">Урон / полезные моды</p>
+          <div class="mini" style="margin:-3px 0 7px;color:#ffd36a">Если выбраны фильтры уровней чар, связка <span class="mono">«Увеличение физического урона» + «Увеличение урона от чар»</span> трактуется как фильтр для кастера: <span class="mono">ув.*(физ.*)?урона.*чар$</span>, чтобы не подсвечивать обычный физический урон оружия.</div>
+          <div id="group_mods"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Уровни умений</p>
+          <div id="group_skills"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Характеристики</p>
+          <div id="group_attrs"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Уровень / редкость / класс</h2>
+        <div class="section">
+          <p class="sectionTitle">Уровень предмета</p>
+          <label class="checkLabel"><input id="useItemLevel" type="checkbox"> включить</label>
+          <div class="two" style="margin-top:8px">
+            <label class="mini">Мин. <input id="itemMin" type="number" min="0" max="99" value="0"></label>
+            <label class="mini">Макс. <input id="itemMax" type="number" min="0" max="99" value="0"></label>
+          </div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Уровень персонажа</p>
+          <label class="checkLabel"><input id="useCharLevel" type="checkbox"> включить</label>
+          <div class="two" style="margin-top:8px">
+            <label class="mini">Мин. <input id="charMin" type="number" min="0" max="99" value="0"></label>
+            <label class="mini">Макс. <input id="charMax" type="number" min="0" max="99" value="0"></label>
+          </div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Редкость предмета</p>
+          <div id="group_rarity"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Класс предмета</p>
+          <div id="group_class"></div>
+        </div>
+        <div class="section">
+          <p class="sectionTitle">Свой regex</p>
+          <input id="custom" type="text" placeholder="любой свой regex или текст">
+        </div>
+      </div>
+    </div>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Экспертный режим: редактирование скрытых regex-сокращений</h2>
+      <details>
+        <summary>Открыть таблицу сокращений</summary>
+        <div id="editor" class="editRows"></div>
+      </details>
+    </section>
+
+    <section class="card" style="margin-top:14px">
+      <h2>Лаборатория: поиск минимального уникального сокращения</h2>
+      <div class="body">
+        <div class="row3">
+          <div>
+            <label class="mini">Целевые строки: должны совпасть</label>
+            <textarea id="targetLines" placeholder="+1 к уровню всех камней умений огня&#10;+2 к уровню всех камней умений огня"></textarea>
+          </div>
+          <div>
+            <label class="mini">Посторонние строки: не должны совпасть</label>
+            <textarea id="nonTargetLines" placeholder="+1 к уровню всех камней умений холода&#10;15% повышение скорости сотворения чар"></textarea>
+          </div>
+          <div>
+            <label class="mini">Параметры</label>
+            <div class="body" style="padding:0">
+              <label class="checkLabel">мин. длина <input id="minSub" type="number" min="1" max="8" value="2"></label><br><br>
+              <label class="checkLabel">макс. длина <input id="maxSub" type="number" min="2" max="12" value="4"></label><br><br>
+              <label class="checkLabel"><input id="twoParts" type="checkbox" checked> 2 части через <span class="mono">.*</span></label><br>
+              <label class="checkLabel"><input id="threeParts" type="checkbox"> 3 части</label><br>
+              <label class="checkLabel"><input id="plusAnchor" type="checkbox" checked> пробовать <span class="mono">^\+.*</span></label><br>
+              <label class="checkLabel"><input id="endAnchor" type="checkbox" checked> пробовать <span class="mono">$</span></label><br><br>
+              <button id="suggestBtn" class="good">Подобрать</button>
+            </div>
+          </div>
+        </div>
+        <div id="suggestions"></div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="side">
+    <section class="card">
+      <h2>Выбрано</h2>
+      <div id="selected" class="body hint">—</div>
+    </section>
+
+    <section class="card">
+      <h2>Проверка по описанию предмета</h2>
+      <div class="body">
+        <textarea id="sample" placeholder="Вставь сюда описание предмета или строки модов из русского клиента"></textarea>
+        <div style="height:8px"></div>
+        <button id="testBtn" class="good">Проверить</button>
+        <div id="testResult"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Важно</h2>
+      <div class="body hint">
+        <p>Текущий набор caster-галок не совпадает с <span class="mono">47% увеличение физического урона</span>, но совпадает с <span class="mono">51% увеличение физического урона от чар</span>.</p>
+        <p>Интерфейс работает как оригинал: ставишь галки → получаешь готовый regex. Точность удобно проверять через тест tooltip и экспертную таблицу сокращений.</p>
+      </div>
+    </section>
+  </aside>
+</div>
+
+<script>
+'use strict';
+
+const FIELDS = [
+  // property
+  {g:'property', id:'quality', label:'Качество', ultra:'кач.*\\+', compact:'кач.*\\+', strict:'качество.*\\+'},
+  {g:'property', id:'sockets', label:'Гнёзда', ultra:'гн[её]зд', compact:'гн[её]зд', strict:'гн[её]зда'},
+
+  // speed
+  {g:'speed', id:'attackSpeed', label:'Повышение скорости атаки', ultra:'ско.*ат', compact:'скор.*атаки', strict:'повыш.*скорост.*атаки'},
+  {g:'speed', id:'castSpeed', label:'Повышение скорости сотворения чар', ultra:'ско.*сот.*ч', compact:'скор.*сотвор.*чар', strict:'повыш.*скорост.*сотвор.*чар'},
+
+  // movement
+  {g:'movement', id:'moveAny', label:'Любая скорость передвижения', ultra:'ск.*дв', compact:'ск.*дв', strict:'скорост.*передвиж'},
+  {g:'movement', id:'move30', label:'30% повышение скорости передвижения', ultra:'30%.*ск.*дв', compact:'30%.*ск.*дв', strict:'30%.*скорост.*передвиж'},
+  {g:'movement', id:'move25', label:'25% повышение скорости передвижения', ultra:'25%.*ск.*дв', compact:'25%.*ск.*дв', strict:'25%.*скорост.*передвиж'},
+  {g:'movement', id:'move20', label:'20% повышение скорости передвижения', ultra:'20%.*ск.*дв', compact:'20%.*ск.*дв', strict:'20%.*скорост.*передвиж'},
+  {g:'movement', id:'move15', label:'15% повышение скорости передвижения', ultra:'15%.*ск.*дв', compact:'15%.*ск.*дв', strict:'15%.*скорост.*передвиж'},
+  {g:'movement', id:'move10', label:'10% повышение скорости передвижения', ultra:'10%.*ск.*дв', compact:'10%.*ск.*дв', strict:'10%.*скорост.*передвиж'},
+
+  // resists
+  {g:'res', id:'fireRes', label:'Сопротивление огню', ultra:'соп.*ог', compact:'сопр.*огн', strict:'сопротив.*огн'},
+  {g:'res', id:'coldRes', label:'Сопротивление холоду', ultra:'соп.*хо', compact:'сопр.*хол', strict:'сопротив.*холод'},
+  {g:'res', id:'lightRes', label:'Сопротивление молнии', ultra:'соп.*мо', compact:'сопр.*мол', strict:'сопротив.*молн'},
+  {g:'res', id:'chaosRes', label:'Сопротивление хаосу', ultra:'соп.*ха', compact:'сопр.*хаос', strict:'сопротив.*хаос'},
+  {g:'res', id:'allEleRes', label:'Сопротивление всем стихиям', ultra:'соп.*ст', compact:'сопр.*стих', strict:'сопротив.*стих'},
+
+  // mods
+  // Added damage. Use "доба" instead of "ав": "ав.*физ.*ур" can match "в вашем ... физического урона".
+  {g:'mods', id:'addedPhys', label:'Добавляет физический урон', ultra:'доба.*физ.*ур', compact:'добав.*физ.*ур', strict:'добавляет.*физическ.*урон'},
+  {g:'mods', id:'addedFire', label:'Добавляет урон от огня', ultra:'доба.*ур.*ог', compact:'добав.*ур.*огн', strict:'добавляет.*урон.*огн'},
+  {g:'mods', id:'addedCold', label:'Добавляет урон от холода', ultra:'доба.*ур.*хо', compact:'добав.*ур.*хол', strict:'добавляет.*урон.*холод'},
+  {g:'mods', id:'addedLight', label:'Добавляет урон от молнии', ultra:'доба.*ур.*мо', compact:'добав.*ур.*мол', strict:'добавляет.*урон.*молн'},
+  {g:'mods', id:'addedChaos', label:'Добавляет урон хаосом', ultra:'доба.*ур.*ха', compact:'добав.*ур.*хаос', strict:'добавляет.*урон.*хаос'},
+  {g:'mods', id:'addedElemental', label:'Добавляет стихийный урон', ultra:'доба.*ур.*(ог|хо|мо)', compact:'добав.*ур.*(огн|хол|мол)', strict:'добавляет.*урон.*(огн|холод|молн)'},
+
+  // Increased damage. Keep it separate from added damage.
+  // Generic increased physical damage: ordinary weapon/local phys, not physical spell damage.
+  {g:'mods', id:'incPhys', label:'Увеличение физического урона', ultra:'ув.*физ.*урона$', compact:'ув.*физ.*урона$', strict:'увелич.*физическ.*урона$'},
+  {g:'mods', id:'incSpell', label:'Увеличение урона от чар', ultra:'ув.*урона.*чар$', compact:'ув.*урона.*чар$', strict:'увелич.*урона.*чар$'},
+  {g:'mods', id:'incPhysSpell', label:'Увеличение физического урона от чар', ultra:'ув.*физ.*урона.*чар$', compact:'ув.*физ.*урона.*чар$', strict:'увелич.*физическ.*урона.*чар$'},
+  {g:'mods', id:'incFire', label:'Увеличение урона от огня', ultra:'ув.*ур.*ог', compact:'ув.*ур.*огн', strict:'увелич.*урон.*огн'},
+  {g:'mods', id:'incCold', label:'Увеличение урона от холода', ultra:'ув.*ур.*хо', compact:'ув.*ур.*хол', strict:'увелич.*урон.*холод'},
+  {g:'mods', id:'incLight', label:'Увеличение урона от молнии', ultra:'ув.*ур.*мо', compact:'ув.*ур.*мол', strict:'увелич.*урон.*молн'},
+  {g:'mods', id:'incChaos', label:'Увеличение урона хаосом', ultra:'ув.*ур.*ха', compact:'ув.*ур.*хаос', strict:'увелич.*урон.*хаос'},
+  {g:'mods', id:'incElemental', label:'Увеличение стихийного урона', ultra:'ув.*стих.*ур|ув.*ур.*стих', compact:'ув.*(стих.*ур|ур.*стих)', strict:'увелич.*(стихийн.*урон|урон.*стих)'},
+
+  // Broad fallback. Off by default; use only if you deliberately want any mention of physical damage.
+  {g:'mods', id:'physicalAny', label:'Любой физический урон (широкий)', ultra:'физ.*ур', compact:'физ.*урон', strict:'физическ.*урон'},
+  {g:'mods', id:'spirit', label:'+# к духу', ultra:'к.*ду', compact:'к.*дух', strict:'к.*духу'},
+  {g:'mods', id:'rarity', label:'Повышение редкости найденных предметов', ultra:'ыш.*редк', compact:'ыш.*редк', strict:'ыш.*редк.*най'},
+  {g:'mods', id:'life', label:'+# к максимуму здоровья', ultra:'мак.*зд', compact:'макс.*здоров', strict:'максимум.*здоров'},
+  {g:'mods', id:'mana', label:'+# к максимуму маны', ultra:'мак.*ма', compact:'макс.*маны', strict:'максимум.*маны'},
+
+  // skills
+  {g:'skills', id:'skillAll', label:'+# к уровню всех камней умений', ultra:'^\\+.*ур.*умений$', compact:'^\\+.*ур.*умений$', strict:'^\\+.*уров.*умений$'},
+  {g:'skills', id:'skillMinion', label:'+# к уровню всех камней умений приспешников', ultra:'^\\+.*ум.*пр', compact:'^\\+.*ум.*присп', strict:'^\\+.*ур.*ум.*присп'},
+  {g:'skills', id:'skillMelee', label:'+# к уровню всех камней умений ближнего боя', ultra:'^\\+.*ум.*бл', compact:'^\\+.*ум.*ближ', strict:'^\\+.*ур.*ум.*ближ'},
+  {g:'skills', id:'skillSpell', label:'+# к уровню всех камней умений чар', ultra:'^\\+.*ум.*чар$', compact:'^\\+.*ум.*чар$', strict:'^\\+.*ур.*ум.*чар$'},
+  {g:'skills', id:'skillFire', label:'+# к уровню всех камней умений чар огня', ultra:'^\\+.*ум.*чар.*ог', compact:'^\\+.*ум.*чар.*огн', strict:'^\\+.*ур.*ум.*чар.*огн'},
+  {g:'skills', id:'skillCold', label:'+# к уровню всех камней умений чар холода', ultra:'^\\+.*ум.*чар.*хо', compact:'^\\+.*ум.*чар.*хол', strict:'^\\+.*ур.*ум.*чар.*хол'},
+  {g:'skills', id:'skillLightning', label:'+# к уровню всех камней умений чар молнии', ultra:'^\\+.*ум.*чар.*мо', compact:'^\\+.*ум.*чар.*мол', strict:'^\\+.*ур.*ум.*чар.*мол'},
+  {g:'skills', id:'skillPhysical', label:'+# к уровню всех камней умений физических чар', ultra:'^\\+.*ум.*фи', compact:'^\\+.*ум.*физ', strict:'^\\+.*ур.*ум.*физ'},
+  {g:'skills', id:'skillProjectile', label:'+# к уровню всех камней умений снарядов', ultra:'^\\+.*ум.*сн', compact:'^\\+.*ум.*снар', strict:'^\\+.*ур.*ум.*снар'},
+
+  // attrs
+  {g:'attrs', id:'str', label:'+# к Силе', ultra:'к сил', compact:'к.*силе', strict:'к.*силе'},
+  {g:'attrs', id:'dex', label:'+# к Ловкости', ultra:'к лов', compact:'к.*ловк', strict:'к.*ловкост'},
+  {g:'attrs', id:'int', label:'+# к Интеллекту', ultra:'к инт', compact:'к.*интел', strict:'к.*интеллект'},
+  {g:'attrs', id:'allAttr', label:'+# ко всем характеристикам', ultra:'всем.*хар', compact:'всем.*характер', strict:'всем.*характерист'},
+
+  // rarity
+  {g:'rarity', id:'rare', label:'Редкий', ultra:'ред.*ре', compact:'редкост.*редк', strict:'редкость.*редк'},
+  {g:'rarity', id:'magic', label:'Волшебный', ultra:'ред.*ма', compact:'редкост.*маг', strict:'редкость.*маг'},
+  {g:'rarity', id:'normal', label:'Обычный', ultra:'ред.*об', compact:'редкост.*обыч', strict:'редкость.*обыч'},
+
+  // class
+  {g:'class', id:'amulets', label:'Амулет', ultra:'аму', compact:'амулет', strict:'амулеты'},
+  {g:'class', id:'rings', label:'Кольцо', ultra:'кол', compact:'кольц', strict:'кольца'},
+  {g:'class', id:'belts', label:'Пояс', ultra:'поя', compact:'пояс', strict:'пояса'},
+  {g:'class', id:'daggers', label:'Кинжал', ultra:'кин', compact:'кинжал', strict:'кинжалы'},
+  {g:'class', id:'wands', label:'Жезл', ultra:'жез', compact:'жезл', strict:'жезлы'},
+  {g:'class', id:'maces1h', label:'Одноручная булава', ultra:'одн.*бу', compact:'однор.*булав', strict:'одноруч.*булав'},
+  {g:'class', id:'sceptres', label:'Скипетр', ultra:'ски', compact:'скипетр', strict:'скипетры'},
+  {g:'class', id:'bows', label:'Лук', ultra:'лук', compact:'лук', strict:'луки'},
+  {g:'class', id:'staves', label:'Посох', ultra:'пос', compact:'посох', strict:'посохи'},
+  {g:'class', id:'maces2h', label:'Двуручная булава', ultra:'дву.*бу', compact:'двуруч.*булав', strict:'двуруч.*булав'},
+  {g:'class', id:'quarterstaves', label:'Боевой посох', ultra:'бо.*пос', compact:'боев.*посох', strict:'боевые.*посохи'},
+  {g:'class', id:'spears', label:'Копьё', ultra:'коп', compact:'копь', strict:'копья'},
+  {g:'class', id:'crossbows', label:'Самострел', ultra:'сам', compact:'самострел', strict:'самострелы'},
+  {g:'class', id:'talisman', label:'Талисман', ultra:'тал', compact:'талисман', strict:'талисманы'},
+  {g:'class', id:'gloves', label:'Перчатки', ultra:'пер', compact:'перчат', strict:'перчатки'},
+  {g:'class', id:'boots', label:'Обувь', ultra:'обу', compact:'обувь', strict:'обувь'},
+  {g:'class', id:'bodyArmours', label:'Нательный доспех', ultra:'нат.*до', compact:'натель.*досп', strict:'нательные.*доспехи'},
+  {g:'class', id:'helmets', label:'Шлем', ultra:'шле', compact:'шлем', strict:'шлемы'},
+  {g:'class', id:'quivers', label:'Колчан', ultra:'колч', compact:'колчан', strict:'колчаны'},
+  {g:'class', id:'foci', label:'Фокус', ultra:'фок', compact:'фокус', strict:'фокусы'},
+  {g:'class', id:'shields', label:'Щит', ultra:'щит', compact:'щит', strict:'щиты'},
+];
+
+const byId = Object.fromEntries(FIELDS.map(f => [f.id, f]));
+const defaultState = () => ({
+  version:'v20',
+  preset:'ultra',
+  join:'any',
+  profile:'default',
+  selected:{},
+  regex:Object.fromEntries(FIELDS.map(f => [f.id, f.ultra])),
+  autoCopy:false,
+  custom:'',
+  useItemLevel:false,itemMin:0,itemMax:0,itemPrefix:'уровень предмета: ',
+  useCharLevel:false,charMin:0,charMax:0,charPrefix:'уровень: '
+});
+let state = defaultState();
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escRx = s => String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+
+function loadDraft(){
+  try{ const raw=localStorage.getItem('poe2_ru_vendor_regex_v20_draft'); if(raw) state={...defaultState(),...JSON.parse(raw)}; }catch{}
+}
+function saveDraft(){ localStorage.setItem('poe2_ru_vendor_regex_v20_draft', JSON.stringify(state)); }
+function key(name){ return 'poe2_ru_vendor_regex_v20_profile_'+name; }
+
+function renderOptions(){
+  const groups = ['property','speed','movement','res','mods','skills','attrs','rarity','class'];
+  for(const g of groups) $(g==='class'?'group_class':'group_'+g).innerHTML='';
+  for(const f of FIELDS){
+    const root = $(f.g==='class'?'group_class':'group_'+f.g);
+    const row = document.createElement('label');
+    row.className = 'option' + (state.selected[f.id] ? ' active' : '');
+    row.innerHTML = `<input type="checkbox" data-id="${esc(f.id)}" ${state.selected[f.id]?'checked':''}>
+      <span>${esc(f.label)}</span><small>${esc(state.regex[f.id]||'')}</small>`;
+    root.appendChild(row);
+  }
+  document.querySelectorAll('.option input[type=checkbox]').forEach(cb=>{
+    cb.addEventListener('change', e=>{
+      state.selected[e.target.dataset.id]=e.target.checked;
+      render();
+    });
+  });
+}
+
+function renderEditor(){
+  const root=$('editor'); root.innerHTML='';
+  for(const f of FIELDS){
+    const row=document.createElement('div');
+    row.className='editRow';
+    row.innerHTML=`<label>${esc(f.label)}<div class="mini">${esc(f.id)}</div></label>
+      <input type="text" data-edit="${esc(f.id)}" value="${esc(state.regex[f.id]||'')}">
+      <button data-reset="${esc(f.id)}">база</button>`;
+    root.appendChild(row);
+  }
+  root.querySelectorAll('[data-edit]').forEach(inp=>{
+    inp.addEventListener('input',e=>{
+      state.regex[e.target.dataset.edit]=e.target.value;
+      render(false);
+    });
+  });
+  root.querySelectorAll('[data-reset]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      const id=e.target.dataset.reset;
+      state.regex[id]=byId[id][state.preset]||byId[id].ultra;
+      render();
+    });
+  });
+}
+
+function syncControlsToState(){
+  state.preset=$('preset').value;
+  state.join=$('joinAll').checked?'all':'any';
+  state.profile=$('profile').value.trim()||'default';
+  state.autoCopy=$('autoCopy').checked;
+  state.custom=$('custom').value.trim();
+  state.useItemLevel=$('useItemLevel').checked;
+  state.itemMin=Number($('itemMin').value)||0;
+  state.itemMax=Number($('itemMax').value)||0;
+  state.useCharLevel=$('useCharLevel').checked;
+  state.charMin=Number($('charMin').value)||0;
+  state.charMax=Number($('charMax').value)||0;
+}
+function syncStateToControls(){
+  $('preset').value=state.preset;
+  $('joinAny').checked=state.join==='any';
+  $('joinAll').checked=state.join==='all';
+  $('profile').value=state.profile;
+  $('autoCopy').checked=!!state.autoCopy;
+  $('custom').value=state.custom||'';
+  $('useItemLevel').checked=!!state.useItemLevel;
+  $('itemMin').value=state.itemMin||0;
+  $('itemMax').value=state.itemMax||0;
+  $('useCharLevel').checked=!!state.useCharLevel;
+  $('charMin').value=state.charMin||0;
+  $('charMax').value=state.charMax||0;
+}
+
+function levelRange(min,max,prefix){
+  min=Number(min)||0; max=Number(max)||0;
+  if(min===0 && max===0) return '';
+  if(max>0 && min>max) return '';
+  const eff=max===0?99:max;
+  if(min===0 && eff===99) return escRx(prefix)+'(\\d{1,2})\\b';
+  if(min>0 && min===eff) return escRx(prefix)+'('+min+')\\b';
+  const p=[];
+  if(min<=9){ const end=Math.min(9,eff); if(min<=end) p.push(min===end?String(min):`[${min}-${end}]`); }
+  const start=Math.max(min,10);
+  if(start<=eff){
+    const st=Math.floor(start/10), en=Math.floor(eff/10);
+    if(st===en) p.push(`${st}[${start%10}-${eff%10}]`);
+    else { p.push(`${st}[${start%10}-9]`); if(en>st+1) p.push(`[${st+1}-${en-1}]\\d`); p.push(`${en}[0-${eff%10}]`); }
+  }
+  return escRx(prefix)+'('+p.join('|')+')\\b';
+}
+
+function terms(){
+  const out=[];
+  const skip = new Set();
+
+  const isSel = (id) => !!state.selected[id];
+  const push = (name, rx) => out.push({name, rx});
+
+  // Movement speed.
+  // "Any movement speed" makes exact 10/15/20/25/30 filters redundant.
+  if(isSel('moveAny')) {
+    push('Любая скорость передвижения', 'ск.*дв');
+    ['moveAny','move30','move25','move20','move15','move10'].forEach(id => skip.add(id));
+  } else {
+    const moves = [
+      ['move30','30'], ['move25','25'], ['move20','20'], ['move15','15'], ['move10','10']
+    ].filter(([id]) => isSel(id));
+    if(moves.length > 1) {
+      push('Выбранные значения скорости передвижения', `(${moves.map(x=>x[1]).join('|')})%.*ск.*дв`);
+      moves.forEach(([id]) => skip.add(id));
+    }
+  }
+
+  // Resistances.
+  const resMap = [['fireRes','ог'],['coldRes','хо'],['lightRes','мо'],['chaosRes','ха'],['allEleRes','ст']];
+  const res = resMap.filter(([id]) => isSel(id)).map(x => x[1]);
+  if(res.length > 1) {
+    push('Выбранные сопротивления', `соп.*(${res.join('|')})`);
+    resMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  }
+
+  // Added elemental damage. Physical stays separate because word order differs.
+  const addedMap = [['addedFire','ог'],['addedCold','хо'],['addedLight','мо'],['addedChaos','ха']];
+  const added = addedMap.filter(([id]) => isSel(id)).map(x => x[1]);
+  if(added.length > 1) {
+    push('Выбранный добавочный стихийный урон', `доба.*ур.*(${added.join('|')})`);
+    addedMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  }
+  if(isSel('addedElemental') && added.length) {
+    skip.add('addedElemental'); // explicit elemental checkbox duplicates selected elemental added group.
+  }
+
+  // Increased damage.
+  // Physical has word order "физ...ур"; spell/elemental usually have "ур...type".
+  const incTypeMap = [['incSpell','чар'],['incFire','ог'],['incCold','хо'],['incLight','мо'],['incChaos','ха']];
+  const incTypes = incTypeMap.filter(([id]) => isSel(id)).map(x => x[1]);
+
+  const casterSkillContext =
+    isSel('skillSpell') || isSel('skillPhysical') || isSel('skillFire') ||
+    isSel('skillCold') || isSel('skillLightning');
+
+  // Caster intent fix:
+  // If user selected increased phys + increased spell while also selecting spell-skill filters,
+  // interpret phys as "physical spell damage", not ordinary/local weapon physical damage.
+  // This avoids highlighting plain "увеличение физического урона" on weapons.
+  if(isSel('incPhys') && isSel('incSpell') && incTypes.length === 1 && casterSkillContext) {
+    push('Увеличение урона от чар ИЛИ физического урона от чар', `ув.*(физ.*)?урона.*чар$`);
+    skip.add('incPhys'); skip.add('incSpell');
+  } else if(isSel('incSpell') && isSel('incPhysSpell') && incTypes.length === 1) {
+    push('Увеличение урона от чар ИЛИ физического урона от чар', `ув.*(физ.*)?урона.*чар$`);
+    skip.add('incSpell'); skip.add('incPhysSpell');
+  } else if(isSel('incPhys') && isSel('incSpell') && incTypes.length === 1) {
+    // This means ordinary physical damage OR spell damage.
+    // It intentionally includes ordinary physical damage because incPhys is selected without caster-skill context.
+    push('Увеличение физического урона ИЛИ урона от чар', `ув.*(физ.*ур|урона.*чар$)`);
+    skip.add('incPhys'); skip.add('incSpell');
+  } else if(isSel('incPhys') && incTypes.length) {
+    const rhs = incTypes.length === 1 ? `ур.*${incTypes[0]}` : `ур.*(${incTypes.join('|')})`;
+    push('Увеличение физического ИЛИ выбранного урона', `ув.*(физ.*ур|${rhs})`);
+    skip.add('incPhys');
+    incTypeMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  } else if(incTypes.length > 1) {
+    push('Увеличение выбранного урона', `ув.*ур.*(${incTypes.join('|')})`);
+    incTypeMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  }
+  if(isSel('incElemental') && (isSel('incFire') || isSel('incCold') || isSel('incLight'))) {
+    skip.add('incElemental'); // explicit elemental duplicates selected fire/cold/light increased group.
+  }
+
+  // Skill levels.
+  const skillMap = [
+    ['skillMinion','пр'],
+    ['skillMelee','бл'],
+    // All spell skills must be exact: "... умений чар" at line end.
+    // Without "$" this also matches "... умений чар хаоса/огня/холода/молнии".
+    ['skillSpell','чар$'],
+    ['skillFire','чар.*ог'],
+    ['skillCold','чар.*хо'],
+    ['skillLightning','чар.*мо'],
+    ['skillPhysical','фи'],
+    ['skillProjectile','сн']
+  ];
+  const skillTypes = skillMap.filter(([id]) => isSel(id)).map(x => x[1]);
+  if(isSel('skillAll') && skillTypes.length) {
+    const rhs = skillTypes.length === 1 ? `.*${skillTypes[0]}` : `.*(${skillTypes.join('|')})`;
+    push('Все камни умений ИЛИ выбранные уровни умений', `^\\+.*ур.*ум(ений$|${rhs})`);
+    skip.add('skillAll');
+    skillMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  } else if(skillTypes.length > 1) {
+    const onlySpellAndPhysical = isSel('skillSpell') && isSel('skillPhysical') && skillTypes.length === 2;
+    if(onlySpellAndPhysical) {
+      // Short enough for the common 50-char pack and still does not match "чар хаоса/огня/...".
+      push('Все камни чар ИЛИ физические чары', `^\\+.*(чар$|фи)`);
+    } else {
+      push('Выбранные уровни умений', `^\\+.*ум.*(${skillTypes.join('|')})`);
+    }
+    skillMap.forEach(([id]) => { if(isSel(id)) skip.add(id); });
+  }
+
+  for(const f of FIELDS){
+    if(skip.has(f.id)) continue;
+    if(state.selected[f.id] && (state.regex[f.id]||'').trim()) out.push({name:f.label, rx:state.regex[f.id].trim()});
+  }
+  if(state.useItemLevel){ const r=levelRange(state.itemMin,state.itemMax,state.itemPrefix); if(r) out.push({name:'Уровень предмета',rx:r}); }
+  if(state.useCharLevel){ const r=levelRange(state.charMin,state.charMax,state.charPrefix); if(r) out.push({name:'Уровень персонажа',rx:r}); }
+  if(state.custom) out.push({name:'Свой regex',rx:state.custom});
+  return out;
+}
+function output(){
+  const t=terms().map(x=>x.rx);
+  if(!t.length) return '';
+  return state.join==='all'? t.map(x=>`"${x}"`).join(' ') : `"${t.join('|')}"`;
+}
+
+function render(full=true){
+  syncControlsToState();
+  if(full){ renderOptions(); renderEditor(); }
+  const out=output();
+  $('result').textContent=out||'—';
+  const len=out.length;
+  const maxLen = 50;
+  $('metrics').innerHTML=`длина: <span class="${len>maxLen?'bad':len>45?'warn':''}">${len}</span> / ${maxLen} · блоков: ${terms().length}`+
+    (len>maxLen?' <span class="bad">— слишком длинно для поиска в игре</span>':'');
+  $('selected').innerHTML=terms().length?terms().map(t=>`<span class="pill">${esc(t.name)}</span>`).join(''):'—';
+  if(state.autoCopy && out) navigator.clipboard?.writeText(out).catch(()=>{});
+  saveDraft();
+}
+
+function applyPreset(){
+  syncControlsToState();
+  for(const f of FIELDS) state.regex[f.id]=f[state.preset]||f.ultra;
+  render();
+}
+function copyOut(){
+  navigator.clipboard?.writeText(output()).catch(()=>{});
+  $('copyBtn').textContent='Скопировано';
+  setTimeout(()=>$('copyBtn').textContent='Копировать',800);
+}
+function test(){
+  const txt=$('sample').value;
+  const t=terms();
+  const rows=t.map(x=>{
+    try{
+      const ok=new RegExp(x.rx,'im').test(txt);
+      return `<div>${ok?'✅':'❌'} ${esc(x.name)} — <span class="mono">${esc(x.rx)}</span></div>`;
+    }catch(e){
+      return `<div>⚠️ ${esc(x.name)} — <span class="mono">${esc(x.rx)}</span>: ${esc(e.message)}</div>`;
+    }
+  }).join('');
+  let full=false;
+  if(state.join==='any') full=t.some(x=>{try{return new RegExp(x.rx,'im').test(txt)}catch{return false}});
+  else full=t.length>0 && t.every(x=>{try{return new RegExp(x.rx,'im').test(txt)}catch{return false}});
+  $('testResult').innerHTML=`<div class="testLine">Полный regex: <span class="${full?'ok':'no'}">${full?'ЕСТЬ СОВПАДЕНИЕ':'НЕТ СОВПАДЕНИЯ'}</span></div><div class="testLine">${rows||'—'}</div>`;
+}
+
+function listLines(id){return $(id).value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)}
+function substrs(s,min,max){
+  s=s.toLowerCase(); const out=new Set();
+  for(let i=0;i<s.length;i++) for(let l=min;l<=max && i+l<=s.length;l++){
+    const sub=s.slice(i,i+l);
+    if(!sub.trim() || /^[\d\s+\-.,:%()]+$/.test(sub) || /^\s|\s$/.test(sub)) continue;
+    out.add(sub);
+  }
+  return [...out];
+}
+function ordered(line,parts){line=line.toLowerCase();let pos=0;for(const p of parts){const i=line.indexOf(p,pos); if(i<0)return false; pos=i+p.length;} return true;}
+function suggest(){
+  const tar=listLines('targetLines'), non=listLines('nonTargetLines');
+  if(!tar.length){alert('Добавь целевые строки');return}
+  const min=Math.max(1,Number($('minSub').value)||2), max=Math.max(min,Number($('maxSub').value)||4);
+  const common=substrs(tar[0],min,max).filter(s=>tar.every(t=>t.toLowerCase().includes(s))).sort((a,b)=>a.length-b.length||a.localeCompare(b)).slice(0,300);
+  const cand=new Map();
+  const plus=$('plusAnchor').checked && tar.every(t=>t.startsWith('+')), end=$('endAnchor').checked;
+  function add(parts){
+    if(!tar.every(t=>ordered(t,parts))) return;
+    const base=parts.map(escRx).join('.*');
+    const arr=[base]; if(plus) arr.push('^\\+.*'+base); if(end) arr.push(base+'$'); if(plus&&end) arr.push('^\\+.*'+base+'$');
+    for(const p of arr){
+      try{
+        const rx=new RegExp(p,'i');
+        if(tar.every(t=>rx.test(t)) && non.every(n=>!rx.test(n))) cand.set(p,{p,len:p.length});
+      }catch{}
+    }
+  }
+  common.forEach(a=>add([a]));
+  if($('twoParts').checked){
+    const pool=common.slice(0,160);
+    for(const a of pool) for(const b of pool) if(a!==b) add([a,b]);
+  }
+  if($('threeParts').checked){
+    const pool=common.slice(0,45);
+    for(const a of pool) for(const b of pool) for(const c of pool) if(a!==b&&a!==c&&b!==c) add([a,b,c]);
+  }
+  const list=[...cand.values()].sort((a,b)=>a.len-b.len||a.p.localeCompare(b.p)).slice(0,20);
+  $('suggestions').innerHTML=list.length?list.map(x=>`<div class="suggestion"><span class="mono">${esc(x.p)}</span><span class="mini">${x.len}</span><button data-sug="${esc(x.p)}">Копировать</button></div>`).join(''):'<p class="no">Не нашёл без false positives.</p>';
+  document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>navigator.clipboard?.writeText(b.dataset.sug));
+}
+
+function attach(){
+  ['preset','joinAny','joinAll','profile','autoCopy','custom','useItemLevel','itemMin','itemMax','useCharLevel','charMin','charMax'].forEach(id=>{
+    $(id).addEventListener('input',()=>render(false)); $(id).addEventListener('change',()=>render(false));
+  });
+  $('applyPreset').onclick=applyPreset;
+  $('hardReset').onclick=()=>{ if(confirm('Полный сброс: очистить все галки и вернуть профиль по умолчанию?')){ state=defaultState(); syncStateToControls(); render(); } };
+  $('copyBtn').onclick=copyOut;
+  $('clearBtn').onclick=()=>{state.selected={};render()};
+  $('testBtn').onclick=test;
+  $('suggestBtn').onclick=suggest;
+  $('saveProfile').onclick=()=>{syncControlsToState();localStorage.setItem(key(state.profile),JSON.stringify(state));alert('Сохранено: '+state.profile)};
+  $('loadProfile').onclick=()=>{const name=$('profile').value.trim()||'default';const raw=localStorage.getItem(key(name));if(!raw){alert('Профиль не найден: '+name);return}state={...defaultState(),...JSON.parse(raw)};state.profile=name;syncStateToControls();render()};
+}
+
+loadDraft();
+syncStateToControls();
+attach();
+render();
+</script>
+</body>
+</html>
